@@ -1,3 +1,8 @@
+/* Panels use display:flex/block below, so the hidden attribute needs to win. */
+[hidden] {
+    display: none !important;
+}
+
 #popup-container {
     width: 320px;
     padding: 16px 10px 12px 10px;
@@ -7,8 +12,9 @@
     outline: 2px solid #092042;
     outline-offset: 0;
     margin: 0 auto;
-    height: 450px;
-    overflow: hidden;
+    /* min instead of fixed height so longer translations aren't cut off */
+    min-height: 450px;
+    position: relative;
 }
 
 .links-grid {
@@ -35,6 +41,13 @@
 .links-column h2 {
     margin-top: 0;
     font-size: 1.08em;
+}
+
+/* Pushes the last section of each column down so both columns end at the same line
+   (UBC Discord next to Settings), whatever the label lengths. Padding keeps the usual 10px space. */
+.links-column h3.column-bottom {
+    margin-top: auto;
+    padding-top: 10px;
 }
 
 .links-column a {
@@ -83,7 +96,7 @@
 
 .setting-class {
     width: 100%;
-    height: 450px;
+    min-height: 450px;
     padding: 0;
     background: none;
     border: none;
@@ -116,6 +129,13 @@
     border-radius: 0;
     color: #092042;
     background: #f7fafd;
+}
+
+.setting-class .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
 }
 button {
     cursor: pointer;
@@ -211,8 +231,13 @@ button {
     background: #f2f4f7;
 }
 
-.search-item:hover {
+.search-item:hover, .search-item.active {
   background: #e5e9f0;
+}
+
+/* result picked with the arrow keys / Enter */
+.search-item.active {
+  outline: 1px solid #092042;
 }
 
 .none {
@@ -295,4 +320,284 @@ button {
   outline: none;
   background: #ffffff;
   color: black;
+}
+
+
+
+
+/* Edit mode (✎ button, see customize.js) */
+#edit-links-btn {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    padding: 0 4px;
+    font-size: 13px;
+    line-height: 16px;
+    background: none;
+    border: none;
+    color: #092042;
+    opacity: 0.55;
+}
+
+#edit-links-btn:hover,
+body.editing #edit-links-btn {
+    opacity: 1;
+}
+
+.user-hidden {
+    display: none !important;
+}
+
+body.editing .links-grid [data-item] {
+    position: relative;
+    cursor: grab;
+}
+
+body.editing .links-column a[data-item] {
+    border-style: dashed;
+}
+
+body.editing .links-column h3[data-item] {
+    outline: 1px dashed #bfc9d1;
+    outline-offset: 2px;
+}
+
+.links-grid .dragging {
+    opacity: 0.4;
+}
+
+.edit-badge {
+    position: absolute;
+    top: -8px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    color: #fff;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.edit-remove {
+    left: -8px;
+    background: #c62828;
+}
+
+.edit-move {
+    right: -8px;
+    background: #092042;
+}
+
+#edit-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+#edit-bar .edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+#edit-bar .edit-actions button {
+    flex: 1;
+    padding: 5px 4px;
+}
+
+#edit-done-btn,
+#add-link-confirm {
+    background: #092042;
+    color: #fff;
+    border: none;
+}
+
+#add-link-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#add-link-form select,
+#add-link-form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 5px 8px;
+    font-size: 0.93em;
+    border: 1.5px solid #bfc9d1;
+    color: #092042;
+    background: #f7fafd;
+}
+
+.custom-link-note {
+    margin: 0;
+    font-size: 0.78em;
+    color: #666;
+}
+
+/* Dark mode (Settings > Dark mode). Light mode above is left untouched.
+   All dark colours are set here, so tweak these to retheme it. */
+body.dark {
+    --dm-page: #0b1626;        /* around the popup */
+    --dm-bg: #0f1e33;          /* popup background */
+    --dm-surface: #152a47;     /* buttons, inputs, search results */
+    --dm-surface-hover: #1c3659;
+    --dm-border: #2a4468;
+    --dm-text: #eaf1fb;
+    --dm-text-muted: #9fb3cc;
+    --dm-heading: #97d4e9;     /* UBC light blue */
+    --dm-accent: #6ec4e8;      /* hover borders, focus, back links */
+    --dm-primary: #0055b7;     /* Send button */
+    --dm-primary-hover: #1a6fd1;
+
+    background: var(--dm-page);
+    color: var(--dm-text);
+    color-scheme: dark;
+}
+
+body.dark #popup-container {
+    background: var(--dm-bg);
+    outline-color: var(--dm-border);
+}
+
+body.dark h2,
+body.dark h3,
+body.dark .links-column h2,
+body.dark .links-column h3,
+body.dark #report_issues .title {
+    color: var(--dm-heading);
+}
+
+body.dark a {
+    color: var(--dm-accent);
+}
+
+body.dark .links-column a {
+    background: var(--dm-surface);
+    color: var(--dm-text);
+    border-color: var(--dm-border);
+}
+
+body.dark .links-column a:hover,
+body.dark .links-column a:focus {
+    background: var(--dm-surface-hover);
+    border-color: var(--dm-accent);
+}
+
+body.dark .setting-class label,
+body.dark .footer,
+body.dark #isSaved {
+    color: var(--dm-text);
+}
+
+body.dark .setting-class select,
+body.dark #report_issues input,
+body.dark #report_issues textarea,
+body.dark #text_area {
+    background: var(--dm-surface);
+    color: var(--dm-text);
+    border-color: var(--dm-border);
+}
+
+body.dark .setting-class select:focus,
+body.dark #report_issues input:focus,
+body.dark #report_issues textarea:focus,
+body.dark #text_area:focus {
+    border-color: var(--dm-accent);
+}
+
+body.dark ::placeholder {
+    color: var(--dm-text-muted);
+}
+
+body.dark .searchbox {
+    background: var(--dm-surface);
+    border-color: var(--dm-border);
+}
+
+body.dark #searchInput {
+    color: var(--dm-text);
+}
+
+body.dark button {
+    background: var(--dm-surface);
+    color: var(--dm-text);
+    border: 1px solid var(--dm-border);
+}
+
+body.dark button:hover,
+body.dark #searchButton:hover,
+body.dark .understood-rules:hover {
+    background: var(--dm-surface-hover);
+}
+
+body.dark .search-item,
+body.dark .none {
+    background: var(--dm-surface);
+    color: var(--dm-text);
+}
+
+body.dark .search-item:hover,
+body.dark .search-item.active {
+    background: var(--dm-surface-hover);
+}
+
+body.dark .search-item.active {
+    outline-color: var(--dm-accent);
+}
+
+body.dark .none {
+    color: var(--dm-text-muted);
+}
+
+body.dark .warning-box {
+    background: var(--dm-bg);
+    color: var(--dm-text);
+    border: 1px solid var(--dm-border);
+}
+
+body.dark #send-btn {
+    background: var(--dm-primary);
+    color: #fff;
+    border: none;
+}
+
+body.dark #send-btn:hover {
+    background: var(--dm-primary-hover);
+}
+
+body.dark .nb_of_character {
+    color: var(--dm-text-muted);
+}
+
+
+body.dark #edit-links-btn {
+    color: var(--dm-accent);
+}
+
+body.dark.editing .links-column h3[data-item] {
+    outline-color: var(--dm-border);
+}
+
+body.dark .edit-move,
+body.dark #edit-done-btn,
+body.dark #add-link-confirm {
+    background: var(--dm-primary);
+    color: #fff;
+    border: none;
+}
+
+body.dark #add-link-form select,
+body.dark #add-link-form input {
+    background: var(--dm-surface);
+    color: var(--dm-text);
+    border-color: var(--dm-border);
+}
+
+body.dark .custom-link-note {
+    color: var(--dm-text-muted);
 }

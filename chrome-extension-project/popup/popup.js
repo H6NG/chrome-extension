@@ -1,223 +1,173 @@
 
 function waitfor(duration){
-    
+
     return new Promise(resolve => setTimeout(resolve, duration));
 
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+const PANELS = ['main-links', 'otherlinks-panel', 'settings-panel', 'search-panel', 'quick_notes', 'report_issues'];
 
-    const settingsBtn = document.getElementById('settings-btn');
-    const backBtn = document.getElementById('back-btn');
-    const doneBtn = document.getElementById('settings-done-btn');
-    const mainLinks = document.getElementById('main-links');
-    const settingsPanel = document.getElementById('settings-panel');
-    const otherlinksbutton = document.getElementById('otherlinks-btn');
-    const otherLinksPanel = document.getElementById('otherlinks-panel');
-    const rateUBCChromeExtension = document.getElementById('rateUBCChromeExtension');
-    const searchbar = document.getElementById('searchbar');
-    const searchPanel = document.getElementById('search-panel');
+// Shows one screen of the popup and hides every other one.
+function showPanel(id) {
 
-
-    const report_issue_button = document.getElementById('report_issue_button');
-    const report_issue = document.getElementById("report_issues"); 
-
-    if(report_issue_button) {
-
-        report_issue_button.addEventListener('click', function(e) {
-
-            e.preventDefault(); 
-
-            report_issue.style.display = 'block'; 
-            mainLinks.style.display = 'none';
-            otherLinksPanel.style.display = 'none'; 
-            searchPanel.style.display = 'none'; 
-
-        })
-        
-    }
-    if(searchbar) {
-        searchbar.addEventListener('click', (e) => {
-            e.preventDefault();
-            mainLinks.style.display = 'none';
-            otherLinksPanel.style.display = 'none'; 
-            searchPanel.style.display = 'block'; 
-        });
-    }
-    if(rateUBCChromeExtension) {
-        rateUBCChromeExtension.addEventListener('click', function(e) {
-            e.preventDefault();
-            mainLinks.style.display = 'none'; 
-
-            // Display 5 starts if hovered, it fills inside the stars.
-            // Add a comment section for suggestion or improvment 
-            // Add a send button to actually send the request to the database.
-            //Send result to a database MangoDB. 
-
-            //or just direct the user to the chrome extension download thingy 
-        })
-    }
-
-    if (settingsBtn) {
-        settingsBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            mainLinks.style.display = 'none';
-            settingsPanel.style.display = 'block';
-        });
-    }
-    if (otherlinksbutton){
-        otherlinksbutton.addEventListener('click', (e) => {
-            e.preventDefault(); 
-            mainLinks.style.display = 'none'; 
-            otherLinksPanel.style.display = 'flex'; 
-        });
-    }
-
-    const backToMain = (e) => {
-        e.preventDefault();
-        settingsPanel.style.display = 'none';
-        otherLinksPanel.style.display = 'none';
-        searchPanel.style.display = 'none';
-        mainLinks.style.display = 'flex';
-        report_issue.style.display = 'none'; 
-        quick_notes.style.display = "none";
-    }
-    const backButton = document.getElementById('backButton');
-    const backButton2 = document.getElementById('backButton2');
-    backButton.addEventListener('click', backToMain);
-    backButton2.addEventListener('click', backToMain);
-    backBtn.addEventListener('click', backToMain);
-    
-
-    chrome.storage.local.get(['language', 'faculty', 'program', 'campus'], function(result) {
-        if(result.language) document.getElementById('language').value = result.language;
-        if(result.faculty) document.getElementById('faculty').value = result.faculty;
-        if(result.program) document.getElementById('program').value = result.program;
-        if(result.campus) document.getElementById('campus').value = result.campus;
+    PANELS.forEach(panel => {
+        document.getElementById(panel).hidden = panel !== id;
     });
 
-    //we load on startup
-    chrome.storage.local.get("language", ({language}) => {
+    // ✎ only makes sense on the two link screens
+    document.getElementById('edit-links-btn').hidden = !(id in LINK_PANELS);
+}
 
-        applyLanguage(language || "en"); 
-    })
+// Only resolves for the published build: an unpacked (dev mode) copy gets a different id.
+const STORE_URL = `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
 
-    if (doneBtn) {
-        doneBtn.addEventListener('click', function() {
+const DEFAULT_SETTINGS = {
+    language: "en",
+    faculty: "general",
+    program: "general",
+    campus: "vancouver",
+    darkMode: false
+};
 
-            const lang = document.getElementById('language').value; 
-            chrome.storage.local.set({
-                language: lang,
-                faculty: document.getElementById('faculty').value,
-                program: document.getElementById('program').value,
-                campus: document.getElementById('campus').value
-            }, function() {
+// Old versions saved the option text ("French", "Okanagan"...), so only accept values that exist.
+function setSelect(id, value) {
 
-                applyLanguage(lang);
-                
-                settingsPanel.style.display = 'none';
-                mainLinks.style.display = 'flex';
-                searchPanel.style.display = 'none';
-            });
-        });
+    const select = document.getElementById(id);
+
+    if ([...select.options].some(option => option.value === value)) {
+        select.value = value;
     }
+}
 
-    const donebutton = document.getElementById("understood-button");
+function fillSettingsForm(settings) {
 
-    donebutton.addEventListener("click", () => {
+    setSelect('language', settings.language);
+    setSelect('faculty', settings.faculty);
+    setSelect('program', settings.program);
+    setSelect('campus', settings.campus);
+    document.getElementById('darkMode').checked = !!settings.darkMode;
+}
 
-        const warning = document.getElementById("warning"); 
+function applySettings(settings) {
 
-        chrome.storage.local.set(
+    applyLanguage(settings.language);
+    applyCampus(settings.campus);
+    applyFaculty(settings.faculty);
+    applyCoop(settings.faculty);
+    updateColumnBottoms();
+    document.body.classList.toggle('dark', !!settings.darkMode);
+}
 
-            { ubcDisclaimerAccepted: true }, () => {
+document.addEventListener('DOMContentLoaded', function() {
 
-                if(warning) {
-                    warning.style.display = "none"; 
-                }
-            }
-        )
-    })
+    const searchInput = document.getElementById('searchInput');
+
+    initCustomize();
+
+    // button id -> screen it opens
+    const navigation = {
+        'searchbar': 'search-panel',
+        'otherlinks-btn': 'otherlinks-panel',
+        'settings-btn': 'settings-panel',
+        'notetaker': 'quick_notes',
+        'report_issue_button': 'report_issues'
+    };
+
+    Object.entries(navigation).forEach(([buttonId, panel]) => {
+
+        document.getElementById(buttonId).addEventListener('click', function(e) {
+            e.preventDefault();
+            showPanel(panel);
+        });
+    });
+
+    document.querySelectorAll('.back-to-main').forEach(button => {
+        button.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPanel('main-links');
+        });
+    });
+
+    document.querySelectorAll('.back-to-other').forEach(button => {
+        button.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPanel('otherlinks-panel');
+        });
+    });
+
+    document.getElementById('searchbar').addEventListener('click', () => {
+        searchInput.focus();
+    });
+
+    document.getElementById('rateUBCChromeExtension').addEventListener('click', function(e) {
+        e.preventDefault();
+        chrome.tabs.create({ url: STORE_URL });
+    });
+
+
+    //we load on startup
+    chrome.storage.local.get(DEFAULT_SETTINGS, function(settings) {
+        fillSettingsForm(settings);
+        applySettings(settings);
+    });
+
+    // Reopening settings drops any change that wasn't saved with Done.
+    document.getElementById('settings-btn').addEventListener('click', function() {
+        chrome.storage.local.get(DEFAULT_SETTINGS, fillSettingsForm);
+    });
+
+    document.getElementById('settings-done-btn').addEventListener('click', function() {
+
+        const settings = {
+            language: document.getElementById('language').value,
+            faculty: document.getElementById('faculty').value,
+            program: document.getElementById('program').value,
+            campus: document.getElementById('campus').value,
+            darkMode: document.getElementById('darkMode').checked
+        };
+
+        chrome.storage.local.set(settings, function() {
+            applySettings(settings);
+            showPanel('main-links');
+        });
+    });
 
 
     const warning = document.getElementById("warning");
 
     chrome.storage.local.get(["ubcDisclaimerAccepted"], (result) => {
-        if (result.ubcDisclaimerAccepted && warning) {
-            warning.style.display = "none";
-        }
-    }); 
+        warning.hidden = !!result.ubcDisclaimerAccepted;
+    });
+
+    document.getElementById("understood-button").addEventListener("click", () => {
+
+        chrome.storage.local.set({ ubcDisclaimerAccepted: true }, () => {
+            warning.hidden = true;
+        });
+    })
 
 
-    const notetaker = document.getElementById("notetaker");
-    const quick_notes = document.getElementById("quick_notes");
     const text_area = document.getElementById("text_area");
     const savedLabel = document.getElementById("isSaved");
 
-    notetaker.addEventListener("click", function (e) {
+    document.getElementById("notetaker").addEventListener("click", function () {
 
-        e.preventDefault(); 
-        report_issue.style.display = 'none'; 
-        mainLinks.style.display = 'none';
-        otherLinksPanel.style.display = 'none'; 
-        searchPanel.style.display = 'none'; 
-        quick_notes.style.display = "block";
+        savedLabel.textContent = "";
 
         chrome.storage.local.get("quickNote", (result) => {
-            const note = result.quickNote;
-
-            if (note) {
-                console.log("Saved note:", note);
-                document.getElementById("text_area").value = note;
-            }
+            text_area.value = result.quickNote || "";
         });
 
     })
 
+    // Saved as typed (even empty), otherwise a cleared note comes back next time.
     text_area.addEventListener("input", () => {
 
-        const value = text_area.value.trim();
+        chrome.storage.local.set({ quickNote: text_area.value }, () => {
 
-        if (!value) {
-            savedLabel.textContent = "Saved";
-            return;
-        }
-
-        chrome.storage.local.set({ quickNote: value }, () => {
-
-            savedLabel.textContent = "Saved";
+            savedLabel.textContent = t("saved");
 
         });
-
-    })
-
-    const quick_back_btn = document.getElementById("quick_back_btn"); 
-
-    quick_back_btn.addEventListener("click", function(e) {
-
-        e.preventDefault();
-
-        settingsPanel.style.display = 'none';
-        otherLinksPanel.style.display = 'flex';
-        searchPanel.style.display = 'none';
-        mainLinks.style.display = 'none';
-        report_issue.style.display = 'none'; 
-        quick_notes.style.display = "none";
-
-    })
-
-    const report_back_btn = document.getElementById("report_back_btn");
-
-    report_back_btn.addEventListener("click", function(e) {
-
-        e.preventDefault();
-
-        settingsPanel.style.display = 'none';
-        otherLinksPanel.style.display = 'flex';
-        searchPanel.style.display = 'none';
-        mainLinks.style.display = 'none';
-        report_issue.style.display = 'none'; 
-        quick_notes.style.display = "none";
 
     })
 
@@ -236,39 +186,46 @@ document.addEventListener('DOMContentLoaded', function() {
 
     send_report_button.addEventListener('click', async function(e) {
 
-        hasError = false;
+        e.preventDefault();
+
+        let hasError = false;
 
         email_report.style.borderColor = "";
         subject_report.style.borderColor = "";
         message_report.style.borderColor = "";
 
-        e.preventDefault(); 
-        const email_value = email_report.value; 
+        const email_value = email_report.value.trim();
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
         if(!emailRegex.test(email_value)){
             email_report.style.borderColor = "red";
-            email_report.placeholder = "please enter a valid email";
-            hasError = true; 
+            email_report.value = "";
+            email_report.placeholder = t("invalidEmail");
+            hasError = true;
         }
-        if(!subject_report.value){
+        if(!subject_report.value.trim()){
             subject_report.style.borderColor = "red";
-            subject_report.placeholder = "please write a subject";
-            hasError = true; 
+            subject_report.placeholder = t("missingSubject");
+            hasError = true;
         }
-        if(!message_report.value){
+        if(!message_report.value.trim()){
 
             message_report.style.borderColor = "red";
-            message_report.placeholder = "please write a message";
-            hasError = true; 
+            message_report.placeholder = t("missingMessage");
+            hasError = true;
 
         }
-        if(hasError == false){
+        if(hasError) return;
 
-            try {
-                send_report_button.disabled = true;
-                send_report_button.textContent = "Sending...";
+        // Render's free tier can take close to a minute to wake up.
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 60000);
+        let succeeded = false;
 
-                const response = await fetch("https://ubcece.onrender.com/report", {
+        try {
+            send_report_button.disabled = true;
+            send_report_button.textContent = t("sending");
+
+            const response = await fetch("https://ubcece.onrender.com/report", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -278,43 +235,42 @@ document.addEventListener('DOMContentLoaded', function() {
                     subject: subject_report.value,
                     message: message_report.value,
                 }),
-                });
+                signal: controller.signal,
+            });
 
-                const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
-                if (!response.ok) {
-                    console.log(data.error || "failed to send report");
-                    send_report_button.textContent = "Failed";
-                    send_report_button.style.backgroundColor = "red"; 
-                    return;
-                }
-
-                send_report_button.textContent = "Sent";
-                send_report_button.style.backgroundColor = "green"; 
-                send_report_button.disabled = true;
-                
-                await waitfor(6000);
-
-                email_report.value = "";
-                subject_report.value = "";
-                message_report.value = "";
-                charCount.textContent = "0 / 200";
-
-            } catch (err) {
-
-                console.error(err);
-                send_report_button.textContent = "Failed";
-                send_report_button.style.backgroundColor = "red"; 
-
-            } finally {
-
-                send_report_button.disabled = false;
-                send_report_button.style.backgroundColor = "";
-                send_report_button.textContent = "Send";
+            if (!response.ok) {
+                throw new Error(data.error || "failed to send report");
             }
-            
+
+            succeeded = true;
+            send_report_button.textContent = t("sent");
+            send_report_button.style.backgroundColor = "green";
+
+            email_report.value = "";
+            subject_report.value = "";
+            message_report.value = "";
+            charCount.textContent = "0 / 200";
+
+        } catch (err) {
+
+            console.error(err);
+            send_report_button.textContent = t("failed");
+            send_report_button.style.backgroundColor = "red";
+
+        } finally {
+
+            clearTimeout(timeout);
+
+            // keep "Sent" / "Failed" visible for a moment before resetting
+            await waitfor(succeeded ? 6000 : 3000);
+
+            send_report_button.disabled = false;
+            send_report_button.style.backgroundColor = "";
+            send_report_button.textContent = t("send");
         }
-        
+
     })
 
 });

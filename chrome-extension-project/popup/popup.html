@@ -2,212 +2,240 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
-        <meta charset="UTF-8"> 
+        <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>UBC Enhanced Quick Links</title>
+        <title>UBC Boost</title>
         <link rel="stylesheet" href="popup.css">
-        <script src="../popup/popup.js" defer></script>
         <script src="../src/i18n.js" defer></script>
+        <script src="../src/links.js" defer></script>
         <script src="../src/search-content.js" defer></script>
+        <script src="../src/customize.js" defer></script>
+        <script src="../popup/popup.js" defer></script>
     </head>
     <body>
         <div id="popup-container">
 
 
-            <div class="only-once-at-the-beginning" id="warning">
-                
+            <div class="only-once-at-the-beginning" id="warning" hidden>
+
                 <div class="warning-box">
-                    
-                    <h3>This project is not affiliated with, endorsed by, or associated with the University of British Columbia (UBC)</h3>
-                    <button class="understood-rules" id="understood-button">Understood</button>
+
+                    <h3 data-i18n="disclaimer">This project is not affiliated with, endorsed by, or associated with the University of British Columbia (UBC)</h3>
+                    <button class="understood-rules" id="understood-button" data-i18n="understood">Understood</button>
 
                 </div>
-                
+
             </div>
+            <!-- Edit mode toggle for the Main / Other links screens (see customize.js) -->
+            <button id="edit-links-btn" title="Edit links" data-i18n-title="editLinks">✎</button>
+
             <div class="links-grid" id="main-links">
                 <div class="links-column">
-                    <h2>UBC Boost</h2>
-                    <a href="#" id="rateUBCChromeExtension">Rate UBC Enhanced Chrome Extension</a>
-                    <a href="https://ubccard.ubc.ca/" target="_blank">UBC Card</a>
-                    <a href='#' id="searchbar"> Search Bar</a>
-                    <a href="#" id="otherlinks-btn">Other links</a>
-                    <h3>Download</h3>
-                    <a href="https://www.download.ubc.ca" target="_blank">Download App</a>
-                    <h3>Other Resources</h3>
-                    <a href="https://www.ubcplanner.com/" target="_blank">UBC Course Planner</a>
-                    <a href="https://www.ubcfinder.com/" target="_blank">UBC Course Finder</a>
-                    <h3>Online Community</h3>
-                    <a href="https://www.reddit.com/r/UBC/" target="_blank">UBC Subreddit</a>
-                    <a href="https://discord.gg/YhUHKKP" target="_blank">UBC Discord</a>
+                    <h2 data-i18n="ubcBoost">UBC Boost</h2>
+                    <a href="#" id="rateUBCChromeExtension" data-i18n="rateExtension">Rate UBC Boost</a>
+                    <a href="#" data-link="ubcCard" data-i18n="ubcCard">UBC Card</a>
+                    <a href="#" id="searchbar" data-i18n="searchBar">Search Bar</a>
+                    <a href="#" id="otherlinks-btn" data-locked data-i18n="otherLinks">Other links</a>
+                    <a href="#" id="myFaculty" target="_blank" data-i18n="myFaculty" hidden>My Faculty</a>
+                    <h3 data-i18n="download">Download</h3>
+                    <a href="#" data-link="downloadApp" data-i18n="downloadApp">Download App</a>
+                    <h3 data-i18n="otherResources">Other Resources</h3>
+                    <a href="#" data-link="coursePlanner" data-i18n="coursePlanner">UBC Course Planner</a>
+                    <a href="#" data-link="courseFinder" data-i18n="courseFinder">UBC Course Finder</a>
+                    <h3 class="column-bottom" data-i18n="onlineCommunity">Online Community</h3>
+                    <a href="#" data-link="subreddit" data-i18n="subreddit">UBC Subreddit</a>
+                    <a href="#" data-link="discord" data-i18n="discord">UBC Discord</a>
                 </div>
                 <div class="links-column">
-                    <h2>UBC Quick Links</h2>
-                    <a href="https://www.ubc.ca/" target="_blank">UBC Homepage</a>
-                    <a href="https://students.ubc.ca/" target="_blank">Student Service Center (SSC)</a>
-                    <a href="https://wd10.myworkday.com/wday/authgwy/ubc/login-saml2.htmld" target="_blank">UBC MyWorkday</a>
-                    <a href="https://canvas.ubc.ca/" target="_blank">UBC Canvas</a>
-                    <a href="https://www.library.ubc.ca/" target="_blank">UBC Library</a>
-                    <a href="https://www.maps.ubc.ca/" target="_blank">Campus Map</a>
-                    <a href="https://vancouver.housing.ubc.ca/" target="_blank">UBC Housing</a>
-                    <a href="https://bookstore.ubc.ca/" target="_blank">UBC Bookstore</a>
-                    <a href="https://food.ubc.ca/meal-plans/residence-meal-plan-all-access-dining/" target="_blank">UBC Meal Plan</a>
-                    <a href="https://ubcwiki.ca/" target="_blank">UBC Wiki</a>
-                    <h3>Settings</h3>
-                    <a href="#" id="settings-btn">Settings</a>
+                    <h2 data-i18n="ubcQuickLinks">UBC Quick Links</h2>
+                    <a href="#" data-link="homepage" data-i18n="homepage">UBC Homepage</a>
+                    <a href="#" data-link="ssc" data-i18n="ssc">Student Service Center (SSC)</a>
+                    <a href="#" data-link="workday" data-i18n="workday">UBC MyWorkday</a>
+                    <a href="#" data-link="canvas" data-i18n="canvas">UBC Canvas</a>
+                    <a href="#" data-link="library" data-i18n="library">UBC Library</a>
+                    <a href="#" data-link="map" data-i18n="map">Campus Map</a>
+                    <a href="#" data-link="housing" data-i18n="housing">UBC Housing</a>
+                    <a href="#" data-link="bookstore" data-i18n="bookstore">UBC Bookstore</a>
+                    <a href="#" data-link="mealPlan" data-i18n="mealPlan">UBC Meal Plan</a>
+                    <a href="#" data-link="wiki" data-i18n="wiki">UBC Wiki</a>
+                    <h3 class="column-bottom" data-i18n="settings">Settings</h3>
+                    <a href="#" id="settings-btn" data-locked data-i18n="settings">Settings</a>
                 </div>
             </div>
 
-            <div class="links-grid" id="otherlinks-panel" style="display:none;">
+            <div class="links-grid" id="otherlinks-panel" hidden>
                 <div class="links-column">
-                    <h2>UBC Boost</h2>
-                    <a href="https://recreation.ubc.ca/fitness/memberships/" target="_blank">UBC Membership</a>
+                    <h2 data-i18n="ubcBoost">UBC Boost</h2>
+                    <a href="#" data-link="membership" data-i18n="membership">UBC Membership</a>
                     <!-- <a href="https://webmail.student.ubc.ca" target="_blank">UBC WebMail</a> -->
                     <!-- Online service center for card & UBCCard Value Plan https://secure.housing.ubc.ca/ -->
-                    <!-- Campus tour https://you.ubc.ca/tours-events/campus-tours/-->
-                    <!-- UPass https://upassbc.translink.ca/ for university students-->
                     <!-- translink -->
                     <!-- UBC VPN-->
-                    <!-- Course Library https://courses.library.ubc.ca/-->
-                    <!-- Piazza-->
-                    <!-- Menu at https://ubc.nutrislice.com/menu-->
                      <!-- Where to get a compass card-->
                     <!-- Ask AI for quick answers-->
                     <!-- How can I contour Duo Cisco-->
-                    <!--Simplicity https://ubc-csm.symplicity.com/students/app/home-->
                     <!-- UBC MyAccount Automatic Filling -->
                     <!-- Quick Information Filled by the user. ES Advisor-->
                     <!-- ADs -->
-                     <!-- UBC Latest News-->
-                      <!-- Report incident-->
-                    <!--https://us.prairielearn.com/-->
-                    <!-- UBC Grades Conversion https://students.ubc.ca/enrolment/courses/grades/-->
-                    <!-- Search Bar-->
-                    <!-- Warning: The UBC ECE is not linked to UBC directly. This Extension will never sell your data, and will never contact you for money-->
                     <!--Credit-->
-                    <a href="https://students.ubc.ca/career/work-learn-program/" target="_blank">UBC Work Learn</a>
-                    <a href="https://students.ubc.ca/career/co-op/" target="_blank">UBC Job Postings</a>
-                    <a href="https://www.calendar.ubc.ca/vancouver/" target="_blank">UBC Calendar</a>
-                    <a href="https://www.myaccount.ubc.ca/" target="_blank">UBC MyAccount</a>
-                    <a href="https://news.ubc.ca/" target="_blank">UBC News</a>
-                    <a href="https://upassbc.translink.ca/" target="_blank">U-Pass Translink</a>
-                    <a href="https://piazza.com/" target="_blank">Piazza.com</a>
-                    <a href="https://us.prairielearn.com/" target="_blank">US PraireLearn</a>
-                    <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1" target="_blank">only when locked-in</a>
-                    <a href="#" id="backButton">← Back</a>
-                    
+                    <a href="#" data-link="workLearn" data-i18n="workLearn">UBC Work Learn</a>
+                    <a href="#" data-link="jobPostings" data-i18n="jobPostings">UBC Job Postings</a>
+                    <a href="#" data-link="calendar" data-i18n="calendar">UBC Calendar</a>
+                    <a href="#" data-link="myAccount" data-i18n="myAccount">UBC MyAccount</a>
+                    <a href="#" data-link="news" data-i18n="news">UBC News</a>
+                    <a href="#" data-link="upass" data-i18n="upass">U-Pass Translink</a>
+                    <a href="#" data-link="piazza" data-i18n="piazza">Piazza.com</a>
+                    <a href="#" data-link="prairieLearn" data-i18n="prairieLearn">PrairieLearn</a>
+                    <a href="#" data-link="lockedIn" data-i18n="lockedIn">only when locked-in</a>
+                    <a href="#" id="backButton" class="back-to-main" data-locked data-i18n="back">← Back</a>
+
                 </div>
-                
+
                 <div class="links-column">
-                    <h2>UBC Quick Links</h2>
-                    <a href="#" id="notetaker">Quick Notes</a>
-                    <a href="#" id="report_issue_button">Report Issues</a>
+                    <h2 data-i18n="ubcQuickLinks">UBC Quick Links</h2>
+                    <a href="#" id="notetaker" data-i18n="quickNotes">Quick Notes</a>
+                    <a href="#" id="report_issue_button" data-i18n="reportIssues">Report Issues</a>
+                    <h3 data-i18n="more">More</h3>
+                    <a href="#" data-link="foodMenu" data-i18n="foodMenu">Food Menu</a>
+                    <a href="#" data-link="courseReserves" data-i18n="courseReserves">Course Reserves</a>
+                    <a href="#" data-link="grades" data-i18n="grades">Grades Info</a>
+                    <a href="#" data-link="careerPortal" data-i18n="careerPortal">Career Portal</a>
+                    <a href="#" data-link="campusTours" data-i18n="campusTours">Campus Tours</a>
+                    <!-- Co-op portals: filtered by the Faculty setting (see COOP_FACULTIES in links.js) -->
+                    <h3 id="coopHeading" data-i18n="coop">Co-op</h3>
+                    <a href="#" data-link="coopEngineering" data-coop data-i18n="coopEngineering">PD Portal (Eng)</a>
+                    <a href="#" data-link="coopScience" data-coop data-i18n="coopScience">Scope (Science)</a>
+                    <a href="#" data-link="coopArts" data-coop data-i18n="coopArts">Arts Co-op</a>
+                    <a href="#" data-link="coopSauder" data-coop data-i18n="coopSauder">Sauder Career Hub</a>
+                    <a href="#" data-link="coopForestry" data-coop data-i18n="coopForestry">Forestry Co-op</a>
                 </div>
-                <!--<div style="height:30px; width:100%; display:none;"></div>-->
             </div>
-            <div id="quick_notes" style="display: none;">
 
-                <h2>Quick Notes</h2>
+            <div id="edit-bar" hidden>
+                <div class="edit-actions">
+                    <button id="edit-add-btn" data-i18n="addLink">+ Add</button>
+                    <button id="edit-switch-btn">Other links</button>
+                    <button id="edit-reset-btn" data-i18n="resetLinks">Reset</button>
+                    <button id="edit-done-btn" data-i18n="done">Done</button>
+                </div>
+                <div id="add-link-form" hidden>
+                    <select id="add-link-select"></select>
+                    <input type="text" id="add-link-name" placeholder="Name" data-i18n-placeholder="linkName" maxlength="40">
+                    <input type="url" id="add-link-url" placeholder="https://..." maxlength="500">
+                    <p class="custom-link-note" data-i18n="customLinkNote">Links you add are your own: UBC Boost doesn't check them and isn't responsible for where they lead.</p>
+                    <div class="edit-actions">
+                        <button id="add-link-confirm" data-i18n="addConfirm">Add</button>
+                        <button id="add-link-cancel" data-i18n="cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="quick_notes" hidden>
 
-                <textarea id="text_area" placeholder="Notes"></textarea>
+                <h2 data-i18n="quickNotes">Quick Notes</h2>
+
+                <textarea id="text_area" placeholder="Notes" data-i18n-placeholder="notesPlaceholder"></textarea>
                 <h4 id="isSaved"></h4>
                 <div style="height:30px; width:100%; display:flex;"></div>
-                <a href="#" id="quick_back_btn">← Back</a>
+                <a href="#" class="back-to-other" data-i18n="back">← Back</a>
 
             </div>
-            <div id="report_issues" style="display: none;">
+            <div id="report_issues" hidden>
 
-                <h2>Want to report ?</h2>
+                <h2 data-i18n="reportTitle">Want to report?</h2>
 
-                <input type="email" placeholder="Email" id="email_report" required>
+                <input type="email" placeholder="Email" id="email_report" data-i18n-placeholder="email" required>
 
-                <input type="text" placeholder="Subject" id="subject_report" required>
-                
-                <textarea id="reportMessage" placeholder="Message" maxlength="200" required></textarea>
-                <h2 class="nb_of_character"></h2>
+                <input type="text" placeholder="Subject" id="subject_report" data-i18n-placeholder="subject" required>
+
+                <textarea id="reportMessage" placeholder="Message" data-i18n-placeholder="message" maxlength="200" required></textarea>
 
                 <div class="footer">
                     <span class="nb_of_character" id="charCount">0 / 200</span>
-                    <button id="send-btn">Send</button>
+                    <button id="send-btn" data-i18n="send">Send</button>
                 </div>
                 <div style="height:30px; width:100%; display:flex;"></div>
-                <a href="#" id="report_back_btn">← Back</a>
+                <a href="#" class="back-to-other" data-i18n="back">← Back</a>
 
             </div>
-            <div class="search-class" id="search-panel" style="display:none;">
+            <div class="search-class" id="search-panel" hidden>
 
-                <h2 class="searchwordstyle">Search Bar</h2>
+                <h2 class="searchwordstyle" data-i18n="searchTitle">Search Bar</h2>
 
                 <div class="searchbox">
-                    <input type="text" id="searchInput" placeholder="" autocomplete="off">
-                    <button id="searchButton">Search</button>
+                    <input type="text" id="searchInput" placeholder="Canvas, housing, map..." data-i18n-placeholder="searchPlaceholder" autocomplete="off">
+                    <button id="searchButton" data-i18n="search">Search</button>
                 </div>
                 <div class="search-content"></div>
                 <div style="height:30px; width:100%; display:flex;"></div>
-                <a href="#" id="back-btn">← Back</a>
-                
+                <a href="#" class="back-to-main" data-i18n="back">← Back</a>
+
             </div>
-            <div class="setting-class" id="settings-panel" style="display:none;">
-                <h2>Settings</h2>
+            <div class="setting-class" id="settings-panel" hidden>
+                <h2 data-i18n="settings">Settings</h2>
                 <form id="settings-form">
-                    <label for="language"><strong>Language (Not working yet.)</strong></label>
+                    <label for="language"><strong data-i18n="language">Language</strong></label>
                     <select id="language" name="language">
-                        <option>English (default)</option>
-                        <option>Mandarin</option>
-                        <option>French</option>
-                        <option>Spanish</option>
-                        <option>Arabic</option>
-                        <option>Hindi</option>
-                        <option>Vietnamese</option>
-                        <option>Russian</option>
-                        <option>Portuguese</option>
-                        <option>Japanese</option>
-                        <option>Korean</option>
-                        <option>German</option>
+                        <option value="en">English (default)</option>
+                        <option value="zh">中文</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                        <option value="ar">العربية</option>
+                        <option value="hi">हिन्दी</option>
+                        <option value="vi">Tiếng Việt</option>
+                        <option value="ru">Русский</option>
+                        <option value="pt">Português</option>
+                        <option value="ja">日本語</option>
+                        <option value="ko">한국어</option>
+                        <option value="de">Deutsch</option>
                     </select>
 
-                    <label for="faculty"><strong>Faculty</strong></label>
+                    <label for="faculty"><strong data-i18n="faculty">Faculty</strong></label>
                     <select id="faculty" name="faculty">
-                        <option>All / General (default)</option>
-                        <option>Applied Science</option>
-                        <option>Arts</option>
-                        <option>Law</option>
-                        <option>Business</option>
-                        <option>Dentistry</option>
-                        <option>Education</option>
-                        <option>Forestry</option>
-                        <option>Graduate and Postdoctoral Studies</option>
-                        <option>Land and Food Systems</option>
-                        <option>Medicine</option>
-                        <option>Pharmaceutical Sciences</option>
-                        <option>Science</option>
+                        <option value="general" data-i18n="allGeneral">All / General (default)</option>
+                        <option value="apsc" data-i18n="facApsc">Applied Science</option>
+                        <option value="arts" data-i18n="facArts">Arts</option>
+                        <option value="law" data-i18n="facLaw">Law</option>
+                        <option value="business" data-i18n="facBusiness">Business</option>
+                        <option value="dentistry" data-i18n="facDentistry">Dentistry</option>
+                        <option value="education" data-i18n="facEducation">Education</option>
+                        <option value="forestry" data-i18n="facForestry">Forestry</option>
+                        <option value="grad" data-i18n="facGrad">Graduate and Postdoctoral Studies</option>
+                        <option value="lfs" data-i18n="facLfs">Land and Food Systems</option>
+                        <option value="medicine" data-i18n="facMedicine">Medicine</option>
+                        <option value="pharm" data-i18n="facPharm">Pharmaceutical Sciences</option>
+                        <option value="science" data-i18n="facScience">Science</option>
                     </select>
 
-                    <label for="program"><strong>Program</strong></label>
+                    <label for="program"><strong data-i18n="program">Program</strong></label>
                     <select id="program" name="program">
-                        <option>All / General (default)</option>
-                        <option>Bachelor of Applied Science (BASc): Engineering, Architecture, Landscape Architecture</option>
-                        <option>Bachelor of Arts (BA): Anthropology, Economics, English, Psychology, History, Political Science, BSW, BMS</option>
-                        <option>Bachelor of Science (BSc): Chemistry, Computer Science, Mathematics, Physics, Biology, Microbiology</option>
-                        <option>Bachelor of Commerce (BCom): Accounting, Finance, Marketing, HR</option>
-                        <option>Bachelor of Kinesiology</option>
-                        <option>Bachelor of Forestry</option>
-                        <option>Bachelor of Fine Arts</option>
-                        <option>Bachelor of Music</option>
-                        <option>Bachelor of Urban Forestry</option>
-                        <option>Doctors of Medicine (MD)</option>
+                        <option value="general" data-i18n="allGeneral">All / General (default)</option>
+                        <option value="basc">Bachelor of Applied Science (BASc): Engineering, Architecture, Landscape Architecture</option>
+                        <option value="ba">Bachelor of Arts (BA): Anthropology, Economics, English, Psychology, History, Political Science, BSW, BMS</option>
+                        <option value="bsc">Bachelor of Science (BSc): Chemistry, Computer Science, Mathematics, Physics, Biology, Microbiology</option>
+                        <option value="bcom">Bachelor of Commerce (BCom): Accounting, Finance, Marketing, HR</option>
+                        <option value="bkin">Bachelor of Kinesiology</option>
+                        <option value="bsf">Bachelor of Forestry</option>
+                        <option value="bfa">Bachelor of Fine Arts</option>
+                        <option value="bmus">Bachelor of Music</option>
+                        <option value="bufor">Bachelor of Urban Forestry</option>
+                        <option value="md">Doctors of Medicine (MD)</option>
                     </select>
 
-                    <label for="campus"><strong>Campus</strong></label>
+                    <label for="campus"><strong data-i18n="campus">Campus</strong></label>
                     <select id="campus" name="campus">
-                        <option>Vancouver (Default)</option>
-                        <option>Okanagan</option>
+                        <option value="vancouver" data-i18n="campusVancouver">Vancouver (default)</option>
+                        <option value="okanagan" data-i18n="campusOkanagan">Okanagan</option>
                     </select>
-                    <!-- Add a dark mode toggle-->
+
+                    <label class="checkbox-row" for="darkMode">
+                        <input type="checkbox" id="darkMode" name="darkMode">
+                        <strong data-i18n="darkMode">Dark mode</strong>
+                    </label>
 
                     <!-- Professors, Graduates, Alumni-->
-                    <button type="button" id="settings-done-btn">Done</button>
+                    <button type="button" id="settings-done-btn" data-i18n="done">Done</button>
                 </form>
-                <a href="#" id="backButton2">← Back</a>
+                <a href="#" class="back-to-main" data-i18n="back">← Back</a>
             </div>
         </div>
     </body>
