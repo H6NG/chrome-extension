@@ -58,6 +58,7 @@
                     <a href="#" data-link="bookstore" data-i18n="bookstore">UBC Bookstore</a>
                     <a href="#" data-link="mealPlan" data-i18n="mealPlan">UBC Meal Plan</a>
                     <a href="#" data-link="wiki" data-i18n="wiki">UBC Wiki</a>
+                    <a href="#" id="myProgram" target="_blank" data-i18n="myProgram" hidden>My Program</a>
                     <h3 class="column-bottom" data-i18n="settings">Settings</h3>
                     <a href="#" id="settings-btn" data-locked data-i18n="settings">Settings</a>
                 </div>
@@ -208,17 +209,8 @@
 
                     <label for="program"><strong data-i18n="program">Program</strong></label>
                     <select id="program" name="program">
+                        <!-- filled from PROGRAMS (links.js) for the chosen faculty, see fillProgramOptions() -->
                         <option value="general" data-i18n="allGeneral">All / General (default)</option>
-                        <option value="basc">Bachelor of Applied Science (BASc): Engineering, Architecture, Landscape Architecture</option>
-                        <option value="ba">Bachelor of Arts (BA): Anthropology, Economics, English, Psychology, History, Political Science, BSW, BMS</option>
-                        <option value="bsc">Bachelor of Science (BSc): Chemistry, Computer Science, Mathematics, Physics, Biology, Microbiology</option>
-                        <option value="bcom">Bachelor of Commerce (BCom): Accounting, Finance, Marketing, HR</option>
-                        <option value="bkin">Bachelor of Kinesiology</option>
-                        <option value="bsf">Bachelor of Forestry</option>
-                        <option value="bfa">Bachelor of Fine Arts</option>
-                        <option value="bmus">Bachelor of Music</option>
-                        <option value="bufor">Bachelor of Urban Forestry</option>
-                        <option value="md">Doctors of Medicine (MD)</option>
                     </select>
 
                     <label for="campus"><strong data-i18n="campus">Campus</strong></label>

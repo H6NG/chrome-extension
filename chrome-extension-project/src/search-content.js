@@ -10,6 +10,9 @@ const search_dict = {
     "report": "#report_issue_button",
     "bug": "#report_issue_button",
     "faculty": "#myFaculty",
+    "program": "#myProgram",
+    "major": "#myProgram",
+    "department": "#myProgram",
 
     "download": "downloadApp",
     "download app": "downloadApp",
@@ -107,7 +110,7 @@ function getSuggestions(input) {
     .forEach(add);
 
   // links the user added in edit mode (customize.js)
-  document.querySelectorAll("[data-custom]")
+  document.querySelectorAll("a[data-custom]")
     .forEach(a => { if (a.dataset.name.toLowerCase().includes(q)) add("#" + a.id); });
 
   return targets.map(target => ({ target, label: labelFor(target) }));

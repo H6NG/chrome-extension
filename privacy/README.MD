@@ -56,7 +56,7 @@ This data remains on the user’s device and is not transmitted externally.
 
 ## Synced Link Layout
 
-If the user customizes their links (hiding, moving or adding links), that layout, including the names and addresses of any links they add, is saved with Chrome’s sync storage (`chrome.storage.sync`). When the user is signed into Chrome with sync turned on, Google’s Chrome Sync carries this layout to their other computers, under Google’s own privacy terms. It is never sent to the extension’s developer or anyone else. Without Chrome sync, it stays on the device.
+If the user customizes their links (hiding, moving or adding links and headings), that layout, including the names and addresses of any links and the names of any headings they add, is saved with Chrome’s sync storage (`chrome.storage.sync`). When the user is signed into Chrome with sync turned on, Google’s Chrome Sync carries this layout to their other computers, under Google’s own privacy terms. It is never sent to the extension’s developer or anyone else. Without Chrome sync, it stays on the device.
 
 ---
 

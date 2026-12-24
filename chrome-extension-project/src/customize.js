@@ -1,5 +1,6 @@
 
 // Lets the user hide, move and add links on the Main and Other links screens (✎ button).
+// Headings (h3) work like links and custom ones can be added; column titles (h2) can only be hidden.
 // The layout is kept in chrome.storage.sync as "linkLayout": { columns, hidden, custom },
 // so it follows the user to every computer where they're signed into Chrome with sync on.
 
@@ -8,14 +9,18 @@ const LINK_PANELS = { "main-links": "main", "otherlinks-panel": "other" };
 // chrome.storage.sync allows 8 KB per item, which comfortably fits this many custom links.
 const MAX_CUSTOM_LINKS = 30;
 
+// value of the "Custom heading…" choice in the add form ("" is "Custom link…")
+const NEW_HEADING = "__heading";
+
 let dragged = null;
 
 function linkColumns() {
     return [...document.querySelectorAll("[data-column]")];
 }
 
+// The column title (h2) always stays on top, so it isn't part of the order.
 function columnItems(column) {
-    return [...column.querySelectorAll(":scope > [data-item]")];
+    return [...column.querySelectorAll(":scope > [data-item]:not(h2)")];
 }
 
 function isShown(el) {
@@ -34,7 +39,7 @@ function otherLinkPanel(panelId) {
     return panelId === "main-links" ? "otherlinks-panel" : "main-links";
 }
 
-// Every link/heading of a column (not the h2 title) becomes an item with a stable key.
+// Every link/heading of a column becomes an item with a stable key.
 function tagItems() {
 
     Object.entries(LINK_PANELS).forEach(([panelId, prefix]) => {
@@ -42,6 +47,9 @@ function tagItems() {
         document.querySelectorAll(`#${panelId} > .links-column`).forEach((column, i) => {
 
             column.dataset.column = `${prefix}-${i}`;
+
+            const title = column.querySelector(":scope > h2");
+            if (title) title.dataset.item = `title-${prefix}-${i}`;
 
             column.querySelectorAll(":scope > a, :scope > h3").forEach(el => {
                 el.dataset.item = el.id || el.dataset.link || "h-" + el.dataset.i18n;
@@ -82,13 +90,35 @@ function createCustomLink(id, name, url) {
     return a;
 }
 
+function createCustomHeading(id, name) {
+
+    const h3 = document.createElement("h3");
+
+    h3.id = id;
+    h3.textContent = name;
+    h3.dataset.item = id;
+    h3.dataset.name = name;
+    h3.dataset.custom = "";
+
+    return h3;
+}
+
 function applyLayout(layout) {
 
     const firstColumn = document.querySelector('[data-column="main-0"]');
 
     Object.entries(layout.custom || {}).forEach(([id, link]) => {
-        const url = normalizeUrl(link.url || "");
-        if (url && !document.getElementById(id)) firstColumn.appendChild(createCustomLink(id, String(link.name).slice(0, 40), url));
+
+        if (document.getElementById(id)) return;
+
+        const name = String(link.name).slice(0, 40);
+
+        if (link.heading) {
+            firstColumn.appendChild(createCustomHeading(id, name));
+        } else {
+            const url = normalizeUrl(link.url || "");
+            if (url) firstColumn.appendChild(createCustomLink(id, name, url));
+        }
     });
 
     const listed = new Set(Object.values(layout.columns || {}).flat());
@@ -124,8 +154,8 @@ function saveLayout() {
 
     document.querySelectorAll("[data-item].user-hidden").forEach(el => layout.hidden.push(el.dataset.item));
 
-    document.querySelectorAll("[data-custom]").forEach(a => {
-        layout.custom[a.id] = { name: a.dataset.name, url: a.href };
+    document.querySelectorAll("[data-custom]").forEach(el => {
+        layout.custom[el.id] = el.tagName === "H3" ? { name: el.dataset.name, heading: true } : { name: el.dataset.name, url: el.href };
     });
 
     chrome.storage.sync.set({ linkLayout: layout }, () => {
@@ -147,6 +177,29 @@ function updateColumnBottoms() {
 
         if (lastHeading && lastHeading !== shown[0]) lastHeading.classList.add("column-bottom");
     });
+
+    fitPopupWidth();
+}
+
+// Chrome cuts popups off at 600px tall and adds a scrollbar. Long translations (Japanese, Hindi...),
+// all five co-op portals or extra links can go past that, so the popup then gets wider and labels wrap less.
+// Decided per screen, so a screen that fits keeps the original 320px look.
+const POPUP_MAX_HEIGHT = 600;
+const POPUP_WIDTHS = ["", "wide", "wider"];
+
+function fitPopupWidth() {
+
+    const panelId = Object.keys(LINK_PANELS).find(id => !document.getElementById(id).hidden);
+    // settings, search... keep the width of the screen they were opened from; edit mode's bar may scroll
+    if (!panelId || isEditing()) return;
+
+    const body = document.body;
+
+    for (const width of POPUP_WIDTHS) {
+        body.classList.remove(...POPUP_WIDTHS.filter(Boolean));
+        if (width) body.classList.add(width);
+        if (document.documentElement.scrollHeight <= POPUP_MAX_HEIGHT) break;
+    }
 }
 
 function badge(className, symbol, titleKey) {
@@ -170,7 +223,9 @@ function setEditing(on) {
 
         el.querySelectorAll(".edit-badge").forEach(b => b.remove());
 
-        if (on) {
+        if (on && el.tagName === "H2") {
+            el.append(badge("edit-remove", "✕", "removeLink"));
+        } else if (on) {
             el.draggable = true;
             // Settings, Other links and Back can move but never disappear, so nobody gets locked out
             if (!("locked" in el.dataset)) {
@@ -183,6 +238,8 @@ function setEditing(on) {
 
     document.getElementById("edit-switch-btn").textContent =
         currentLinkPanel() === "main-links" ? t("otherLinks") : t("mainScreen");
+
+    if (!on) fitPopupWidth();
 }
 
 function removeItem(item) {
@@ -208,12 +265,12 @@ function openAddForm() {
     const select = document.getElementById("add-link-select");
 
     select.innerHTML = "";
-    select.append(new Option(t("customLink"), ""));
+    select.append(new Option(t("customLink"), ""), new Option(t("customHeading"), NEW_HEADING));
 
-    // links hidden earlier on this screen can be brought back where they were
+    // links, headings and titles hidden earlier on this screen can be brought back where they were
     document.querySelectorAll(`#${currentLinkPanel()} .user-hidden`).forEach(el => {
         const label = el.dataset.i18n ? t(el.dataset.i18n) : el.dataset.name;
-        select.append(new Option(el.tagName === "H3" ? `— ${label} —` : label, el.dataset.item));
+        select.append(new Option(el.tagName === "A" ? label : `— ${label} —`, el.dataset.item));
     });
 
     ["add-link-name", "add-link-url"].forEach(id => {
@@ -229,11 +286,12 @@ function openAddForm() {
 
 function toggleCustomInputs() {
 
-    const custom = !document.getElementById("add-link-select").value;
+    const value = document.getElementById("add-link-select").value;
+    const customLink = !value;
 
-    document.getElementById("add-link-name").hidden = !custom;
-    document.getElementById("add-link-url").hidden = !custom;
-    document.querySelector(".custom-link-note").hidden = !custom;
+    document.getElementById("add-link-name").hidden = !(customLink || value === NEW_HEADING);
+    document.getElementById("add-link-url").hidden = !customLink;
+    document.querySelector(".custom-link-note").hidden = !customLink;
 }
 
 function addLink() {
@@ -242,19 +300,23 @@ function addLink() {
     const nameInput = document.getElementById("add-link-name");
     const urlInput = document.getElementById("add-link-url");
 
-    if (select.value) {
+    const heading = select.value === NEW_HEADING;
+
+    if (select.value && !heading) {
 
         document.querySelector(`[data-item="${select.value}"]`).classList.remove("user-hidden");
 
     } else {
 
         if (document.querySelectorAll("[data-custom]").length >= MAX_CUSTOM_LINKS) {
-            document.querySelector(".custom-link-note").textContent = t("tooManyLinks");
+            const note = document.querySelector(".custom-link-note");
+            note.textContent = t("tooManyLinks");
+            note.hidden = false;
             return;
         }
 
         const name = nameInput.value.trim();
-        const url = normalizeUrl(urlInput.value);
+        const url = heading || normalizeUrl(urlInput.value);
 
         nameInput.style.borderColor = name ? "" : "red";
         urlInput.style.borderColor = url ? "" : "red";
@@ -264,8 +326,9 @@ function addLink() {
         const columns = [...document.querySelectorAll(`#${currentLinkPanel()} > .links-column`)];
         const count = column => columnItems(column).filter(isShown).length;
         const shortest = columns.reduce((a, b) => count(b) < count(a) ? b : a);
+        const id = `custom-${Date.now()}`;
 
-        shortest.appendChild(createCustomLink(`custom-${Date.now()}`, name, url));
+        shortest.appendChild(heading ? createCustomHeading(id, name) : createCustomLink(id, name, url));
     }
 
     saveLayout();

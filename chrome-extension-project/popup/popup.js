@@ -16,6 +16,8 @@ function showPanel(id) {
 
     // ✎ only makes sense on the two link screens
     document.getElementById('edit-links-btn').hidden = !(id in LINK_PANELS);
+
+    fitPopupWidth();
 }
 
 // Only resolves for the published build: an unpacked (dev mode) copy gets a different id.
@@ -39,10 +41,28 @@ function setSelect(id, value) {
     }
 }
 
+// Program choices depend on the faculty (Applied Science -> Computer Engineering, Civil...).
+// Every program belongs to one faculty, so the list starts back at General.
+function fillProgramOptions(faculty) {
+
+    const select = document.getElementById('program');
+
+    select.innerHTML = '';
+    select.append(new Option(t('allGeneral'), 'general'));
+
+    programsOf(faculty)
+        .map(key => [key, t(key)])
+        .sort((a, b) => a[1].localeCompare(b[1], currentLang))
+        .forEach(([key, label]) => select.append(new Option(label, key)));
+
+    select.disabled = select.options.length === 1;
+}
+
 function fillSettingsForm(settings) {
 
     setSelect('language', settings.language);
     setSelect('faculty', settings.faculty);
+    fillProgramOptions(settings.faculty);
     setSelect('program', settings.program);
     setSelect('campus', settings.campus);
     document.getElementById('darkMode').checked = !!settings.darkMode;
@@ -53,6 +73,7 @@ function applySettings(settings) {
     applyLanguage(settings.language);
     applyCampus(settings.campus);
     applyFaculty(settings.faculty);
+    applyProgram(settings.faculty, settings.program);
     applyCoop(settings.faculty);
     updateColumnBottoms();
     document.body.classList.toggle('dark', !!settings.darkMode);
@@ -114,6 +135,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Reopening settings drops any change that wasn't saved with Done.
     document.getElementById('settings-btn').addEventListener('click', function() {
         chrome.storage.local.get(DEFAULT_SETTINGS, fillSettingsForm);
+    });
+
+    document.getElementById('faculty').addEventListener('change', function() {
+        fillProgramOptions(this.value);
     });
 
     document.getElementById('settings-done-btn').addEventListener('click', function() {

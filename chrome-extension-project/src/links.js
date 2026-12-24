@@ -72,7 +72,73 @@ const FACULTY_LINKS = {
     science: { url: "https://science.ubc.ca/", ok: "https://science.ok.ubc.ca/" },
 }
 
+// Program setting value (also its i18n label key) -> department / program website and the Faculty it belongs to.
+// Programs without "ok" aren't offered at UBC Okanagan, so My Program is hidden there.
+const UBCO_ENGINEERING = "https://engineering.ok.ubc.ca/";
+const UBCO_CMPS = "https://cmps.ok.ubc.ca/";
+const UBCO_EPP = "https://epp.ok.ubc.ca/";
+
+const PROGRAMS = {
+    progArchitecture: { faculty: "apsc", url: "https://sala.ubc.ca/" },
+    progBiomedicalEng: { faculty: "apsc", url: "https://sbme.ubc.ca/" },
+    progChemicalEng: { faculty: "apsc", url: "https://chbe.ubc.ca/" },
+    progCivilEng: { faculty: "apsc", url: "https://civil.ubc.ca/", ok: UBCO_ENGINEERING },
+    progComputerEng: { faculty: "apsc", url: "https://ece.ubc.ca/", ok: UBCO_ENGINEERING },
+    progElectricalEng: { faculty: "apsc", url: "https://ece.ubc.ca/", ok: UBCO_ENGINEERING },
+    progEngPhysics: { faculty: "apsc", url: "https://www.engphys.ubc.ca/" },
+    progEnvironmentalEng: { faculty: "apsc", url: "https://environmental.engineering.ubc.ca/" },
+    progGeologicalEng: { faculty: "apsc", url: "https://www.eoas.ubc.ca/undergrads/degrees/geological-engineering" },
+    progManufacturingEng: { faculty: "apsc", url: "https://manufacturing.engineering.ubc.ca/", ok: UBCO_ENGINEERING },
+    progMaterialsEng: { faculty: "apsc", url: "https://mtrl.ubc.ca/" },
+    progMechanicalEng: { faculty: "apsc", url: "https://mech.ubc.ca/", ok: UBCO_ENGINEERING },
+    progMiningEng: { faculty: "apsc", url: "https://mining.ubc.ca/" },
+    progNursing: { faculty: "apsc", url: "https://macisaacnursing.ubc.ca/", ok: "https://nursing.ok.ubc.ca/" },
+
+    progAnthropology: { faculty: "arts", url: "https://anth.ubc.ca/" },
+    progArtHistory: { faculty: "arts", url: "https://ahva.ubc.ca/" },
+    progEconomics: { faculty: "arts", url: "https://economics.ubc.ca/", ok: UBCO_EPP },
+    progEnglish: { faculty: "arts", url: "https://english.ubc.ca/" },
+    progGeography: { faculty: "arts", url: "https://geog.ubc.ca/" },
+    progHistory: { faculty: "arts", url: "https://history.ubc.ca/" },
+    progLinguistics: { faculty: "arts", url: "https://linguistics.ubc.ca/" },
+    progMusic: { faculty: "arts", url: "https://music.ubc.ca/" },
+    progPhilosophy: { faculty: "arts", url: "https://philosophy.ubc.ca/", ok: UBCO_EPP },
+    progPoliticalScience: { faculty: "arts", url: "https://politics.ubc.ca/", ok: UBCO_EPP },
+    progPsychology: { faculty: "arts", url: "https://psych.ubc.ca/", ok: "https://psych.ok.ubc.ca/" },
+    progSocialWork: { faculty: "arts", url: "https://socialwork.ubc.ca/", ok: "https://socialwork.ok.ubc.ca/" },
+    progSociology: { faculty: "arts", url: "https://sociology.ubc.ca/" },
+    progTheatreFilm: { faculty: "arts", url: "https://theatrefilm.ubc.ca/" },
+
+    progBiochemistry: { faculty: "science", url: "https://biochem.ubc.ca/" },
+    progBiology: { faculty: "science", url: "https://www.biology.ubc.ca/", ok: "https://biology.ok.ubc.ca/" },
+    progChemistry: { faculty: "science", url: "https://www.chem.ubc.ca/", ok: "https://chemistry.ok.ubc.ca/" },
+    progComputerScience: { faculty: "science", url: "https://www.cs.ubc.ca/", ok: "https://cs.ok.ubc.ca/" },
+    progEarthOcean: { faculty: "science", url: "https://www.eoas.ubc.ca/", ok: "https://eesc.ok.ubc.ca/" },
+    progMathematics: { faculty: "science", url: "https://www.math.ubc.ca/", ok: UBCO_CMPS },
+    progMicrobiology: { faculty: "science", url: "https://mbim.ubc.ca/" },
+    progPhysics: { faculty: "science", url: "https://phas.ubc.ca/", ok: UBCO_CMPS },
+    progStatistics: { faculty: "science", url: "https://www.stat.ubc.ca/", ok: UBCO_CMPS },
+
+    progKinesiology: { faculty: "education", url: "https://kin.educ.ubc.ca/", ok: "https://hes.ok.ubc.ca/" },
+    progTeacherEd: { faculty: "education", url: "https://teach.educ.ubc.ca/" },
+
+    progConservation: { faculty: "forestry", url: "https://forestry.ubc.ca/future-students/undergraduate/bsc-in-natural-resources/conservation/" },
+    progForestSciences: { faculty: "forestry", url: "https://forestry.ubc.ca/future-students/undergraduate/bsc-in-natural-resources/forest-sciences/" },
+    progForestManagement: { faculty: "forestry", url: "https://forestry.ubc.ca/future-students/undergraduate/bsc-in-natural-resources/forest-management/" },
+    progWoodProducts: { faculty: "forestry", url: "https://forestry.ubc.ca/future-students/undergraduate/bsc-in-natural-resources/wood-products/" },
+    progUrbanForestry: { faculty: "forestry", url: "https://forestry.ubc.ca/future-students/undergraduate/urban-forestry/" },
+
+    progAppliedBiology: { faculty: "lfs", url: "https://www.landfood.ubc.ca/future/future-undergraduate/applied-biology/" },
+    progFoodEconomics: { faculty: "lfs", url: "https://www.landfood.ubc.ca/future/future-undergraduate/food-and-resource-economics/" },
+    progFoodNutrition: { faculty: "lfs", url: "https://www.landfood.ubc.ca/future/future-undergraduate/food-nutrition-and-health/" },
+    progGlobalResource: { faculty: "lfs", url: "https://www.landfood.ubc.ca/future/future-undergraduate/global-resource-systems/" },
+}
+
 let currentCampus = "vancouver";
+
+function programsOf(faculty) {
+    return Object.keys(PROGRAMS).filter(key => PROGRAMS[key].faculty === faculty);
+}
 
 function linkFor(entry) {
 
@@ -104,6 +170,17 @@ function applyFaculty(faculty) {
 
     myFaculty.hidden = !url;
     if (url) myFaculty.href = url;
+}
+
+// Only shown when the program belongs to the chosen faculty and exists on the chosen campus.
+function applyProgram(faculty, program) {
+
+    const myProgram = document.getElementById("myProgram");
+    const entry = PROGRAMS[program];
+    const url = entry?.faculty === faculty && (currentCampus === "okanagan" ? entry.ok : entry.url);
+
+    myProgram.hidden = !url;
+    if (url) myProgram.href = url;
 }
 
 // No faculty chosen -> every co-op portal; otherwise only that faculty's (possibly none).

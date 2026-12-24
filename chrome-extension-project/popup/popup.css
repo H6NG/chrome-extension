@@ -50,6 +50,31 @@
     padding-top: 10px;
 }
 
+/* Arabic, Hindi, Chinese, Japanese... fonts default to much taller lines than English, which pushes
+   the popup past Chrome's 600px limit. English keeps the browser default. */
+html:not([lang="en"]) .links-column a,
+html:not([lang="en"]) .links-column h2,
+html:not([lang="en"]) .links-column h3 {
+    line-height: 1.15;
+}
+
+/* only when the content would be taller than Chrome's 600px popup limit (fitPopupWidth in customize.js) */
+body.wide #popup-container {
+    width: 400px;
+}
+
+body.wide .links-column {
+    width: 170px;
+}
+
+body.wider #popup-container {
+    width: 480px;
+}
+
+body.wider .links-column {
+    width: 210px;
+}
+
 .links-column a {
     display: block;
     background: #fff;
@@ -357,9 +382,15 @@ body.editing .links-column a[data-item] {
     border-style: dashed;
 }
 
-body.editing .links-column h3[data-item] {
+body.editing .links-column h3[data-item],
+body.editing .links-column h2[data-item] {
     outline: 1px dashed #bfc9d1;
     outline-offset: 2px;
+}
+
+/* column titles can be hidden but not dragged */
+body.editing .links-column h2[data-item] {
+    cursor: default;
 }
 
 .links-grid .dragging {
@@ -579,7 +610,8 @@ body.dark #edit-links-btn {
     color: var(--dm-accent);
 }
 
-body.dark.editing .links-column h3[data-item] {
+body.dark.editing .links-column h3[data-item],
+body.dark.editing .links-column h2[data-item] {
     outline-color: var(--dm-border);
 }
 
